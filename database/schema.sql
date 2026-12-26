@@ -129,6 +129,31 @@ CREATE TABLE IF NOT EXISTS `app_sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
+-- 6. Tabel activity_logs (Audit Trail / Log Aktivitas)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `activity_logs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` INT UNSIGNED DEFAULT NULL,
+  `username` VARCHAR(50) NOT NULL,
+  `user_name` VARCHAR(100) NOT NULL,
+  `action` VARCHAR(60) NOT NULL,
+  `module` VARCHAR(32) NOT NULL,
+  `target_id` VARCHAR(64) DEFAULT NULL,
+  `description` VARCHAR(500) NOT NULL,
+  `ip_address` VARCHAR(45) DEFAULT NULL,
+  `user_agent` VARCHAR(255) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_activity_created_at` (`created_at`, `id`),
+  KEY `idx_activity_user_created` (`user_id`, `created_at`),
+  KEY `idx_activity_module_created` (`module`, `created_at`),
+  KEY `idx_activity_action` (`action`),
+  CONSTRAINT `fk_activity_user`
+    FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+    ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
 -- SEED DATA AWAL
 -- ---------------------------------------------------------------------
 

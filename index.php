@@ -11,6 +11,7 @@ $allowedPages = [
     'accounts' => ['file' => 'views/accounts.php', 'title' => 'Manajemen Rekening', 'roles' => ['admin', 'operator', 'viewer']],
     'reports' => ['file' => 'views/reports.php', 'title' => 'Laporan & Rekap', 'roles' => ['admin', 'operator', 'viewer']],
     'users' => ['file' => 'views/users.php', 'title' => 'Manajemen Pengguna', 'roles' => ['admin']],
+    'activity_logs' => ['file' => 'views/activity_logs.php', 'title' => 'Log Aktivitas', 'roles' => ['admin']],
     'profile' => ['file' => 'views/profile.php', 'title' => 'Profil & Keamanan', 'roles' => ['admin', 'operator', 'viewer']],
 ];
 

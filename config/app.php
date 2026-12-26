@@ -103,4 +103,5 @@ function url(string $path = ''): string
 
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/activity.php';
 require_once __DIR__ . '/queries.php';

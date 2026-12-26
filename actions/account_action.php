@@ -54,6 +54,12 @@ try {
             ':id' => $id,
         ]);
 
+        log_activity(
+            'account_update',
+            'account',
+            sprintf('Memperbarui rekening %s (saldo awal %s, status %s).', $bankName, format_rupiah_cents($initialCents), $isActive ? 'aktif' : 'nonaktif'),
+            $id
+        );
         flash('success', 'Pengaturan rekening ' . $bankName . ' berhasil diperbarui.');
     } elseif ($action === 'add_category') {
         $accountId = (int) ($_POST['account_id'] ?? 0);
@@ -83,6 +89,13 @@ try {
             ':sort_order' => $nextSort,
         ]);
 
+        $newCatId = (string) db()->lastInsertId();
+        log_activity(
+            'category_create',
+            'category',
+            sprintf('Menambah kategori %s "%s" pada rekening #%d.', $type === 'income' ? 'pemasukan' : 'pengeluaran', $name, $accountId),
+            $newCatId
+        );
         flash('success', 'Kategori baru "' . $name . '" berhasil ditambahkan.');
     } elseif ($action === 'delete_category') {
         $catId = (int) ($_POST['category_id'] ?? 0);
@@ -101,6 +114,7 @@ try {
             throw new RuntimeException('Kategori sudah digunakan oleh transaksi sehingga tidak dapat dihapus.');
         }
         db()->prepare('DELETE FROM categories WHERE id = :id')->execute([':id' => $catId]);
+        log_activity('category_delete', 'category', 'Menghapus kategori "' . $cat['name'] . '".', $catId);
         flash('success', 'Kategori "' . $cat['name'] . '" berhasil dihapus.');
     } else {
         flash('error', 'Aksi manajemen rekening tidak valid.');

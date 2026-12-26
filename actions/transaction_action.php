@@ -122,6 +122,21 @@ function handle_create_transaction(string $returnUrl): never
         ':r_mime' => $receipt['mime'] ?? null,
     ]);
 
+    $newTxId = (string) db()->lastInsertId();
+    log_activity(
+        'tx_create',
+        'transaction',
+        sprintf(
+            'Menambah %s %s (%s - %s): %s',
+            $type === 'income' ? 'pemasukan' : 'pengeluaran',
+            format_rupiah_cents($amountCents),
+            $account['bank_name'],
+            $category['name'],
+            mb_substr($description, 0, 120)
+        ),
+        $newTxId
+    );
+
     flash(
         'success',
         sprintf(
@@ -238,6 +253,17 @@ function handle_update_transaction(string $returnUrl): never
         ]);
 
         db()->commit();
+        log_activity(
+            'tx_update',
+            'transfer',
+            sprintf(
+                'Mengubah transfer antar rekening menjadi %s (Ref: %s, tgl %s)',
+                format_rupiah_cents($amountCents),
+                $referenceNo !== '' ? $referenceNo : '-',
+                $txDate
+            ),
+            $groupId
+        );
         flash('success', 'Data transfer antar rekening (keluar & masuk) berhasil diperbarui.');
         redirect($returnUrl);
     }
@@ -313,6 +339,21 @@ function handle_update_transaction(string $returnUrl): never
         ':id' => $txId,
     ]);
 
+    log_activity(
+        'tx_update',
+        'transaction',
+        sprintf(
+            'Mengubah transaksi #%d menjadi %s %s (tgl %s, Ref: %s): %s',
+            $txId,
+            $type === 'income' ? 'pemasukan' : 'pengeluaran',
+            format_rupiah_cents($amountCents),
+            $txDate,
+            $referenceNo !== '' ? $referenceNo : '-',
+            mb_substr($description, 0, 120)
+        ),
+        $txId
+    );
+
     flash('success', 'Transaksi berhasil diperbarui.');
     redirect($returnUrl);
 }
@@ -324,7 +365,7 @@ function handle_delete_transaction(string $returnUrl): never
         throw new RuntimeException('ID transaksi tidak valid.');
     }
 
-    $stmt = db()->prepare('SELECT id, transfer_group_id, receipt_path FROM transactions WHERE id = :id LIMIT 1');
+    $stmt = db()->prepare('SELECT id, transfer_group_id, receipt_path, type, amount, description FROM transactions WHERE id = :id LIMIT 1');
     $stmt->execute([':id' => $txId]);
     $tx = $stmt->fetch();
     if (!$tx) {
@@ -346,6 +387,13 @@ function handle_delete_transaction(string $returnUrl): never
             delete_receipt_file($rp);
         }
 
+        log_activity(
+            'tx_delete',
+            'transfer',
+            sprintf('Menghapus pasangan transfer %s: %s', format_rupiah($tx['amount']), mb_substr((string) $tx['description'], 0, 120)),
+            $groupId
+        );
+
         flash('success', 'Pasangan transfer antar rekening (keluar & masuk) berhasil dihapus.');
         redirect($returnUrl);
     }
@@ -353,6 +401,19 @@ function handle_delete_transaction(string $returnUrl): never
     $del = db()->prepare('DELETE FROM transactions WHERE id = :id');
     $del->execute([':id' => $txId]);
     delete_receipt_file($tx['receipt_path']);
+
+    log_activity(
+        'tx_delete',
+        'transaction',
+        sprintf(
+            'Menghapus transaksi #%d (%s %s): %s',
+            $txId,
+            $tx['type'] === 'income' ? 'pemasukan' : 'pengeluaran',
+            format_rupiah($tx['amount']),
+            mb_substr((string) $tx['description'], 0, 120)
+        ),
+        $txId
+    );
 
     flash('success', 'Transaksi berhasil dihapus.');
     redirect($returnUrl);
@@ -534,6 +595,20 @@ function handle_transfer_between_accounts(): never
     if ($adminFeeCents > 0) {
         $msg .= ' Biaya admin ' . format_rupiah_cents($adminFeeCents) . ' ikut tercatat.';
     }
+
+    log_activity(
+        'tx_transfer',
+        'transfer',
+        sprintf(
+            'Transfer %s dari %s ke %s (Ref: %s)%s',
+            format_rupiah_cents($amountCents),
+            $fromAcc['bank_name'],
+            $toAcc['bank_name'],
+            $referenceNo,
+            $adminFeeCents > 0 ? ' + biaya admin ' . format_rupiah_cents($adminFeeCents) : ''
+        ),
+        $groupId
+    );
 
     flash('success', $msg);
     redirect('index.php?page=transfer');

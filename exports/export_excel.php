@@ -23,6 +23,7 @@ if ($mode === 'recap') {
     $recap = get_special_income_recap($year);
     $months = indo_months();
     header('Content-Disposition: attachment; filename="rekap_pemasukan_' . $year . '_' . $timestamp . '.xls"');
+    log_activity('export_excel', 'export', 'Mengekspor Excel rekap khusus pemasukan tahun ' . $year . '.');
 
     echo "\xEF\xBB\xBF";
     ?>
@@ -88,6 +89,7 @@ $rows = query_transactions($filters);
 $summary = summarize_transactions($filters);
 
 header('Content-Disposition: attachment; filename="laporan_transaksi_' . $timestamp . '.xls"');
+log_activity('export_excel', 'export', sprintf('Mengekspor Excel daftar transaksi (%d baris).', count($rows)));
 echo "\xEF\xBB\xBF";
 ?>
 <html xmlns:x="urn:schemas-microsoft-com:office:excel">

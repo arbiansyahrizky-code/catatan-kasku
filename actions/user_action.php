@@ -43,6 +43,8 @@ try {
             ':role' => $role,
         ]);
 
+        $newUserId = (string) db()->lastInsertId();
+        log_activity('user_create', 'user', sprintf('Menambah pengguna "%s" (@%s) dengan role %s.', $name, $username, $role), $newUserId);
         flash('success', 'Pengguna "' . $username . '" berhasil ditambahkan.');
     } elseif ($action === 'update') {
         $id = (int) ($_POST['id'] ?? 0);
@@ -93,6 +95,19 @@ try {
             ]);
         }
 
+        log_activity(
+            'user_update',
+            'user',
+            sprintf(
+                'Memperbarui pengguna #%d (%s, role %s, status %s%s).',
+                $id,
+                $name,
+                $role,
+                $isActive ? 'aktif' : 'nonaktif',
+                $newPassword !== '' ? ', reset password' : ''
+            ),
+            $id
+        );
         flash('success', 'Data pengguna berhasil diperbarui.');
     } else {
         flash('error', 'Aksi pengguna tidak dikenali.');

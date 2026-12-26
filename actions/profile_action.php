@@ -28,6 +28,7 @@ try {
 
         $_SESSION['user']['name'] = $name;
         $_SESSION['user']['email'] = $email !== '' ? $email : null;
+        log_activity('profile_update', 'profile', 'Memperbarui nama/email profil sendiri.', current_user_id());
         flash('success', 'Profil Anda berhasil diperbarui.');
     } elseif ($action === 'change_password') {
         $currentPw = (string) ($_POST['current_password'] ?? '');
@@ -57,6 +58,7 @@ try {
             ':id' => current_user_id(),
         ]);
         session_regenerate_id(true);
+        log_activity('password_change', 'profile', 'Mengubah password akun sendiri.', current_user_id());
         flash('success', 'Password berhasil diubah.');
     } else {
         flash('error', 'Aksi profil tidak dikenali.');

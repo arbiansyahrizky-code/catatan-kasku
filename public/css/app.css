@@ -777,6 +777,7 @@ code {
 .badge-info { background: var(--royal-50); color: var(--royal-700); }
 .badge-success { background: var(--green-50); color: var(--green-700); }
 .badge-orange-soft { background: var(--orange-50); color: var(--orange-600); }
+.badge-danger { background: var(--red-50); color: var(--red-700); }
 .badge-muted { background: #f1f5f9; color: var(--text-muted); }
 
 .money-badge {

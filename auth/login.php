@@ -40,9 +40,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($user && (int) $user['is_active'] === 1 && password_verify($password, $user['password_hash'])) {
                     unset($_SESSION['_login_attempts'], $_SESSION['_login_lock_until']);
                     login_user($user);
+                    log_activity('login', 'auth', 'Berhasil masuk ke aplikasi.', (int) $user['id']);
                     flash('success', 'Selamat datang kembali, ' . $user['name'] . '!');
                     redirect('index.php?page=dashboard');
                 } else {
+                    log_activity(
+                        'login_failed',
+                        'auth',
+                        'Percobaan login gagal untuk username/email "' . mb_substr($username, 0, 50) . '".',
+                        null,
+                        ['id' => null, 'username' => $username, 'name' => 'Tamu / Gagal Login']
+                    );
                     $attempts++;
                     $_SESSION['_login_attempts'] = $attempts;
                     if ($attempts >= 5) {

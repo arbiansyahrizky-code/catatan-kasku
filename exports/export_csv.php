@@ -24,6 +24,7 @@ if ($mode === 'recap') {
     $months = indo_months();
 
     header('Content-Disposition: attachment; filename="rekap_pemasukan_' . $year . '_' . $timestamp . '.csv"');
+    log_activity('export_csv', 'export', 'Mengekspor CSV rekap khusus pemasukan tahun ' . $year . '.');
 
     fputcsv($out, [csv_safe('Rekap Khusus Pemasukan Tahun ' . $year . ' (WIB)')]);
     fputcsv($out, ['Bulan', 'Pencairan Dana SIPLah (BRI)', 'Gaji (BRI)', 'Gaji Sertifikasi (BTN)', 'Total Bulanan']);
@@ -66,6 +67,7 @@ $rows = query_transactions($filters);
 $summary = summarize_transactions($filters);
 
 header('Content-Disposition: attachment; filename="laporan_transaksi_' . $timestamp . '.csv"');
+log_activity('export_csv', 'export', sprintf('Mengekspor CSV daftar transaksi (%d baris).', count($rows)));
 
 fputcsv($out, [
     'No',
