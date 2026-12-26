@@ -148,11 +148,7 @@ $flashes = pop_flashes();
                 <span class="tz-pill">WIB (Asia/Jakarta)</span>
             </div>
 
-            <div class="auth-footer-note">
-                Default instalasi: username <code>admin</code> &bull; password <code>Admin123!</code><br>
-                Segera ubah password di menu Profil setelah login pertama.
             </div>
-        </div>
     </div>
 
     <script>
