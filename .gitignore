@@ -1,0 +1,10 @@
+.env
+.env.local
+.env.*.local
+.vercel
+uploads/receipts/*
+!uploads/receipts/.gitkeep
+*.log
+.DS_Store
+Thumbs.db
+

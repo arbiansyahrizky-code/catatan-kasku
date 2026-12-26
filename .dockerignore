@@ -1,0 +1,12 @@
+.git
+.github
+.vercel
+.env
+.env.*
+!.env.example
+uploads/receipts/*
+!uploads/receipts/.gitkeep
+*.log
+*.md
+tests
+

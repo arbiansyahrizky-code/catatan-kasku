@@ -1,0 +1,48 @@
+FROM php:8.2-apache
+
+# Install dependensi sistem & ekstensi PHP untuk PostgreSQL (Supabase), MySQL, Upload, & cURL
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpq-dev \
+        libcurl4-openssl-dev \
+        libonig-dev \
+    && docker-php-ext-install -j$(nproc) \
+        pdo \
+        pdo_pgsql \
+        pdo_mysql \
+        mbstring \
+        fileinfo \
+        curl \
+        opcache \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+
+# Konfigurasi PHP produksi yang aman & sesuai batas body Vercel (4.5 MB)
+RUN { \
+        echo 'expose_php = Off'; \
+        echo 'display_errors = Off'; \
+        echo 'log_errors = On'; \
+        echo 'error_log = /dev/stderr'; \
+        echo 'date.timezone = Asia/Jakarta'; \
+        echo 'upload_max_filesize = 4M'; \
+        echo 'post_max_size = 4500K'; \
+        echo 'memory_limit = 256M'; \
+        echo 'session.cookie_httponly = 1'; \
+        echo 'session.cookie_samesite = Lax'; \
+        echo 'opcache.enable = 1'; \
+        echo 'opcache.validate_timestamps = 0'; \
+    } > /usr/local/etc/php/conf.d/sakukas.ini
+
+WORKDIR /var/www/html
+COPY . /var/www/html/
+
+# Konfigurasi Apache & blokir akses langsung ke folder sensitif
+COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh \
+    && mkdir -p /var/www/html/uploads/receipts \
+    && chown -R www-data:www-data /var/www/html/uploads
+
+EXPOSE 80
+CMD ["/usr/local/bin/entrypoint.sh"]
+
